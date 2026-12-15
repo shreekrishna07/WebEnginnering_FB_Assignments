@@ -5,8 +5,8 @@ import { pageLinks } from '../utils/query.js';
 // The controller creates its own service (and the service's repository) — no container.
 // Methods are ARROW FUNCTIONS so `this` still works when Express calls them as plain callbacks.
 export class UsersController {
-  constructor() {
-    this.usersService = new UsersService(new UsersRepository());
+  constructor(usersService = new UsersService(new UsersRepository())) {
+    this.usersService = usersService;
   }
 
   list = async (req, res) => {
