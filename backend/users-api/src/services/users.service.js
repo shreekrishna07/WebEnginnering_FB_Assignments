@@ -12,6 +12,7 @@ const withDefaults = (profile) => ({
   dateOfBirth: profile.dateOfBirth ?? null,
   address: profile.address ?? null,
   githubId: profile.githubId ?? null,
+   avatar: profile.avatar ?? null,
 });
 
 // The ONLY way a user leaves this service: without the password hash.
@@ -61,6 +62,11 @@ export class UsersService {
     const passwordHash = await this.hash(password);
     const user = await this.users.create({ ...withDefaults(profile), role, passwordHash });
     return toPublicUser(user);
+  }
+
+  async setAvatar(id, avatar) {
+    await this.getById(id);
+    return toPublicUser(await this.users.update(id, { avatar }));
   }
 
   async update(id, changes) {
@@ -119,3 +125,4 @@ export class UsersService {
     if (existing && existing.id !== exceptId) throw conflict(`Email ${email} is already registered`);
   }
 }
+
