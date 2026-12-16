@@ -14,6 +14,8 @@ export function createApp(container) {
 
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
+  app.disable('x-powered-by');
+  app.set('trust proxy', 'loopback');
 
   // ── 1. App-level middleware ──
   app.use(requestId);
