@@ -14,12 +14,13 @@ export function createApp(container) {
 
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
-  app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
 
   // ── 1. App-level middleware ──
   app.use(requestId);
   if (!config.isTest) app.use(requestLogger);
+  app.use(container.securityHeaders); // Helmet: security headers on EVERY response
+  app.use(container.corsPolicy); // CORS: answer preflights, allow only our frontend origins
+  app.use('/api', container.apiRateLimit); // rate limit the API (not static files)
   app.use(requireJson);
   app.use(express.json({ limit: config.bodyLimit }));
   app.use(cookieParser()); // fills req.cookies (needed for the refresh-token cookie)
@@ -28,6 +29,18 @@ export function createApp(container) {
   app.get('/health', (req, res) => {
     res.json({ status: 'ok', uptimeSec: Math.round(process.uptime()) });
   });
+  // Uploaded files on local disk are served as static files (public, cache forever: names never repeat).
+  if (container.uploads.driver === 'local') {
+    app.use(
+      '/uploads',
+      express.static(container.uploads.localDir, {
+        index: false,
+        dotfiles: 'deny',
+        immutable: true,
+        maxAge: '365d',
+      }),
+    );
+  }
   app.use('/api/v1/auth', createAuthRouter(container));
   app.use('/api/v1/users', createUsersRouter(container));
 
